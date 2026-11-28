@@ -93,11 +93,19 @@ public class OpenVPNFlutterPlugin implements FlutterPlugin, ActivityAware {
                     result.success(updateVPNStages());
                     break;
                 case "disconnect":
-                    if (vpnHelper == null)
+                    if (vpnHelper == null) {
                         result.error("-1", "VPNEngine need to be initialize", "");
-
-                    vpnHelper.stopVPN();
+                        return;
+                    }
+                    try {
+                        vpnHelper.stopVPN();
+                    } catch (Exception e) {
+                        // No running OpenVPN service (never started or already
+                        // stopped): OpenVPNThread.stop() throws an NPE on the
+                        // null service. Nothing to stop, so treat it as done.
+                    }
                     updateStage("disconnected");
+                    result.success(null);
                     break;
                 case "connect":
                     if (vpnHelper == null) {
